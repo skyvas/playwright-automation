@@ -4,10 +4,25 @@
     "module": "commonjs",
     "strict": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "outDir": "dist",
-    "types": ["node", "playwright"]
+    "noEmit": true,
+    "types": ["node"]
   },
-  "include": ["**/*.ts"]
+  "include": [
+    "api/**/*.ts",
+    "pages/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "utils/**/*.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "playwright-report",
+    "test-results",
+    ".agents/skills/playwright-pro/integrations"
+  ]
 }

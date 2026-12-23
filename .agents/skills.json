@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": ".agents/skills/playwright-pro/skills",
+      "include_only": [
+        "generate",
+        "fix",
+        "pw-review",
+        "coverage",
+        "report",
+        "testrail",
+        "browserstack"
+      ]
+    }
+  ]
+}

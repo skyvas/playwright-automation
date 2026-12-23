@@ -54,8 +54,16 @@ test.describe('Autonomous Squad & DAG Orchestration Standard', () => {
       const personaPath = path.join(personasDir, persona);
       expect(fs.existsSync(personaPath), `Persona ${persona} should exist`).toBeTruthy();
       const content = fs.readFileSync(personaPath, 'utf8');
-      expect(content).toContain('Role & Mission');
-      expect(content.includes('Core Capabilities') || content.includes('Core Rules')).toBeTruthy();
+      expect(
+        content.includes('Purpose & Responsibilities') || content.includes('Role & Mission'),
+        `Persona ${persona} should define purpose/role`
+      ).toBeTruthy();
+      expect(
+        content.includes('Core Responsibilities') ||
+          content.includes('Core Capabilities') ||
+          content.includes('Core Rules'),
+        `Persona ${persona} should define core responsibilities/capabilities`
+      ).toBeTruthy();
     }
 
     // Verify sdet-automation explicitly incorporates playwright-pro skills

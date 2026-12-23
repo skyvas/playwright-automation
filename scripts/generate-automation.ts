@@ -122,7 +122,8 @@ export function generateTraceabilityMatrix(entries: TraceabilityEntry[]): void {
 }
 
 export function runGenerator(): void {
-  console.log('Running test ingestion & automation generator...');
+  console.log('Running legacy TMS test ingestion & automation generator...');
+  console.log('Note: For general scenarios or API/UI automation with full traceability, use /auto-plan-qa.');
 
   let testCases: NormalizedTestCase[] = [];
   if (fs.existsSync(MANIFEST_PATH)) {
