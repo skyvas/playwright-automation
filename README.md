@@ -7,9 +7,11 @@ A scalable **Playwright + TypeScript** test automation platform transformed into
 ## Key Highlights
 
 - **Single-Command Orchestration (`/auto-plan-qa`)**: Provide a scenario, user story, defect, or API spec to dynamically coordinate specialized QA agents, design traceable test cases, and generate executable API/UI automation.
+- **Universal Agent Standard**: Native cross-IDE support (`AGENTS.md`, `CLAUDE.md`, `.mcp.json`) for Antigravity, Claude Code, Cursor, and VS Code.
 - **Unified API & UI Architecture**: Browser-free `API` project (`api/`, `tests/api/`, `tests/fixtures/apiTest.ts`) alongside cross-browser POM UI suites (`pages/`, `tests/ui/`, `tests/smoke/`, `tests/regression/`).
+- **Declarative DAG QA Workflows**: Self-contained skills (`.agents/skills/`) for test case generation, automation generation, flaky test healing, network mock synthesis, a11y/visual auditing, and release certification.
 - **Design-First Traceability**: Canonical 12-field Markdown test cases under `test-cases/` linked to executable specs via `annotateTest()` and unified into `test-cases/traceability-matrix.md`.
-- **Automated Quality Gates**: Strict TypeScript (`npm run typecheck`), schema/anti-pattern/secret gate (`npm run validate:qa`), and GitHub Actions preflight checks.
+- **Dynamic Verification & Quality Gates**: Strict TypeScript (`npm run typecheck`), schema/anti-pattern/secret gate (`npm run validate:qa`), trial execution (`npm run verify:spec`), stress testing (`npm run test:stress`), and GitHub Actions summary + report artifacts.
 - **Indexed Agent Skills & Contracts**: 9 formalized agent contracts (`.agents/agents/`), 7 core QA platform skills (`.agents/skills/`), plus `playwright-pro` sub-skills exposed via `.agents/skills.json`.
 - **Legacy TMS Ingestion Preserved**: TestRail, Jira Xray, Zephyr, and Markdown import support via `manual-tests/` and `npm run parse:manual`.
 - **Playwright MCP Support**: Live browser inspection and locator discovery via `@playwright/mcp` with graceful fallback when unavailable.
@@ -20,7 +22,7 @@ A scalable **Playwright + TypeScript** test automation platform transformed into
 
 | Directory / File | Purpose |
 | :--- | :--- |
-| `AGENTS.md` | Auto-loaded repository rules, standards, and `/auto-plan-qa` overview |
+| `AGENTS.md` / `CLAUDE.md` | Auto-loaded repository rules, Universal Agent Standard, and `/auto-plan-qa` overview |
 | `.agents/skills/auto-plan-qa/` | Native `/auto-plan-qa` slash command, routing matrix, handoff contracts, and MCP guide |
 | `.agents/agents/` | 9 formalized QA agent contracts (orchestrator, analyst, lead, designer, API, UI, ingestion, UX, reviewer) |
 | `.agents/skills.json` | Exposes `playwright-pro/skills` to Antigravity without duplication |
@@ -30,9 +32,10 @@ A scalable **Playwright + TypeScript** test automation platform transformed into
 | `tests/api/` | Browser-free API automation specs (Playwright `API` project) |
 | `tests/ui/` | Domain-organized UI specs (Chromium, Firefox, WebKit) |
 | `tests/smoke/`, `tests/regression/` | Preserved core `@smoke` and `@regression` end-to-end suites |
+| `tests/workflow/` | Agent contract and DAG orchestration verification suite |
 | `tests/fixtures/`, `tests/helpers/`, `tests/test-data/` | Fixtures (`apiTest.ts`, `baseTest.ts`), traceability & assertion helpers, deterministic factories |
 | `manual-tests/` | External TMS ingestion dropzone (`incoming/`), parsed manifest, and legacy traceability matrix |
-| `scripts/` | QA validator (`validate-qa.ts`), traceability builder (`qa-traceability.ts`), CI summary, and TMS scripts |
+| `scripts/` | QA validator (`validate-qa.ts`), traceability builder (`qa-traceability.ts`), dynamic spec verifier, CI summary, and TMS scripts |
 | `docs/AGENTIC-QA-PLATFORM.md` | Complete architecture, orchestration, skill, MCP, and troubleshooting guide |
 
 ---
@@ -74,6 +77,12 @@ npm run test:smoke
 # Run full regression suite
 npm run test:regression
 
+# Run flakiness stress test (consecutive repeat loop)
+npm run test:stress
+
+# Dynamically verify a specific spec
+npm run verify:spec -- --spec <path> --stress 3
+
 # Interactive UI mode
 npm run test:ui
 
@@ -109,8 +118,8 @@ flowchart TD
    - Audits coverage gaps across critical user journeys and assigns execution priorities.
 
 3. **Page Object & Spec Synthesis (`sdet-automation`)**
-   - Matches manual actions to existing Page Object Models (`pages/`) or extends `BasePage` with new elements.
-   - Generates executable Playwright test specs using custom fixtures (`tests/fixtures/baseTest.ts`), accessible locators (`getByRole`, `getByLabel`), and web-first async assertions (`expect(locator).toBeVisible()`).
+   - Leverages the `playwright-pro` skill to synthesize clean Page Object Models (`pages/`) extending `BasePage`.
+   - Generates executable Playwright test specs (`npm run generate:tests`) using custom fixtures (`tests/fixtures/baseTest.ts`), accessible locators (`getByRole`, `getByLabel`), and web-first async assertions (`expect(locator).toBeVisible()`).
 
 4. **UX & Accessibility Verification (`ux-feasibility-auditor`)**
    - Validates user journey feasibility, form input edge cases, error messaging, and WCAG 2.2 Level AA accessibility standards.
@@ -133,10 +142,10 @@ Trigger the embedded QA Agent Squad using natural language queries in your AI as
 > *"Write an automated Playwright smoke test for the user checkout flow using our Page Object Model in `pages/` and custom test fixture. Ensure all locators use `getByRole` and assertions are web-first."*
 
 ### 3. QA Code Review & Flakiness Remediation
-> *"Review `tests/regression/ingested-tests.spec.ts` against our Playwright standards. Check for hardcoded timeouts, fragile CSS/XPath selectors, or missing assertions, and fix any violations."*
+> *"Review tests in `tests/regression/` against our Playwright standards. Check for hardcoded timeouts, fragile CSS/XPath selectors, or missing assertions, and fix any violations."*
 
-### 4. Accessibility & Performance Audits
-> *"Run an accessibility audit on the login and inventory pages using the `@a11y-audit` skill. Verify WCAG 2.2 Level AA compliance and report any contrast or label violations."*
+### 4. Accessibility & Quality Audits
+> *"Run an accessibility audit on target application views using the `a11y-audit` skill. Verify WCAG 2.2 Level AA compliance and report any contrast or label violations."*
 
 ---
 

@@ -31,3 +31,9 @@ export const checkoutCustomer = {
   lastName: 'Doe',
   postalCode: '90210',
 };
+
+export const testData = {
+  credentials,
+  products,
+  checkoutCustomer,
+};

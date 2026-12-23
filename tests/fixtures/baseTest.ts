@@ -6,6 +6,10 @@ import { ProductDetailPage } from '../../pages/ProductDetailPage';
 import { CartPage } from '../../pages/CartPage';
 import { CheckoutPage } from '../../pages/CheckoutPage';
 
+/**
+ * Base test fixture providing custom fixture injection for API clients and Page Object Models.
+ * Adheres to AGENTS.md standards.
+ */
 export type TestFixtures = {
   apiClient: BaseApiClient;
   loginPage: LoginPage;
