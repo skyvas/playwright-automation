@@ -1,28 +1,39 @@
-# Playwright Automation Framework & QA Agent Scaffold
+# Agentic Playwright QA Automation Platform
 
-A modern test automation framework built with **Playwright**, TypeScript, and integrated **Model Context Protocol (MCP)** support for autonomous QA agents.
+A scalable **Playwright + TypeScript** test automation platform transformed into an intelligent, agentic QA ecosystem powered by **`/auto-plan-qa`**.
 
 ---
 
 ## Key Highlights
 
-- **Tiered Test Architecture**: Dedicated suites for `@smoke` sanity checks and `@regression` end-to-end user journeys.
-- **Autonomous QA Agent Squad**: Embedded AI personas and skills (`.agents/`) for test generation, code reviews, accessibility audits, and release gates.
-- **TMS Ingestion & Traceability**: End-to-end orchestration converting manual tests (TestRail, Jira Xray, Zephyr, Markdown) into executable Playwright specs.
-- **Playwright MCP Server**: Live browser inspection, accessible locator discovery, and execution via MCP (`@playwright/mcp`).
-- **Production CI/CD**: Automated GitHub Actions workflow with executive test summaries, failure annotations, and HTML/trace artifacts.
+- **Single-Command Orchestration (`/auto-plan-qa`)**: Provide a scenario, user story, defect, or API spec to dynamically coordinate specialized QA agents, design traceable test cases, and generate executable API/UI automation.
+- **Unified API & UI Architecture**: Browser-free `API` project (`api/`, `tests/api/`, `tests/fixtures/apiTest.ts`) alongside cross-browser POM UI suites (`pages/`, `tests/ui/`, `tests/smoke/`, `tests/regression/`).
+- **Design-First Traceability**: Canonical 12-field Markdown test cases under `test-cases/` linked to executable specs via `annotateTest()` and unified into `test-cases/traceability-matrix.md`.
+- **Automated Quality Gates**: Strict TypeScript (`npm run typecheck`), schema/anti-pattern/secret gate (`npm run validate:qa`), and GitHub Actions preflight checks.
+- **Indexed Agent Skills & Contracts**: 9 formalized agent contracts (`.agents/agents/`), 7 core QA platform skills (`.agents/skills/`), plus `playwright-pro` sub-skills exposed via `.agents/skills.json`.
+- **Legacy TMS Ingestion Preserved**: TestRail, Jira Xray, Zephyr, and Markdown import support via `manual-tests/` and `npm run parse:manual`.
+- **Playwright MCP Support**: Live browser inspection and locator discovery via `@playwright/mcp` with graceful fallback when unavailable.
 
 ---
 
 ## Core Project Structure
 
-| Directory | Purpose |
+| Directory / File | Purpose |
 | :--- | :--- |
-| `tests/` | Playwright test suites (`smoke/`, `regression/`) and fixtures (`fixtures/baseTest.ts`) |
+| `AGENTS.md` | Auto-loaded repository rules, standards, and `/auto-plan-qa` overview |
+| `.agents/skills/auto-plan-qa/` | Native `/auto-plan-qa` slash command, routing matrix, handoff contracts, and MCP guide |
+| `.agents/agents/` | 9 formalized QA agent contracts (orchestrator, analyst, lead, designer, API, UI, ingestion, UX, reviewer) |
+| `.agents/skills.json` | Exposes `playwright-pro/skills` to Antigravity without duplication |
+| `api/` | Reusable Playwright `APIRequestContext` clients and runtime schema validator |
 | `pages/` | Page Object Models extending `BasePage` |
-| `manual-tests/` | Ingestion dropzone (`incoming/`), parsed manifests, and traceability matrix |
-| `.agents/` | Agent squad personas, MCP configuration, and QA skills (Playwright Pro, A11y, UX) |
-| `scripts/` | TMS parsing and automated spec generation scripts |
+| `test-cases/` | Human-readable test cases (`api/`, `ui/`, `end-to-end/`) and unified `traceability-matrix.md` |
+| `tests/api/` | Browser-free API automation specs (Playwright `API` project) |
+| `tests/ui/` | Domain-organized UI specs (Chromium, Firefox, WebKit) |
+| `tests/smoke/`, `tests/regression/` | Preserved core `@smoke` and `@regression` end-to-end suites |
+| `tests/fixtures/`, `tests/helpers/`, `tests/test-data/` | Fixtures (`apiTest.ts`, `baseTest.ts`), traceability & assertion helpers, deterministic factories |
+| `manual-tests/` | External TMS ingestion dropzone (`incoming/`), parsed manifest, and legacy traceability matrix |
+| `scripts/` | QA validator (`validate-qa.ts`), traceability builder (`qa-traceability.ts`), CI summary, and TMS scripts |
+| `docs/AGENTIC-QA-PLATFORM.md` | Complete architecture, orchestration, skill, MCP, and troubleshooting guide |
 
 ---
 
@@ -37,10 +48,25 @@ npx playwright install --with-deps
 cp .env.example .env
 ```
 
-### 2. Running Tests
+### 2. Using `/auto-plan-qa`
+```text
+/auto-plan-qa Verify that a user can log in with valid credentials and receives appropriate validation messages for invalid credentials.
+```
+See [docs/AGENTIC-QA-PLATFORM.md](docs/AGENTIC-QA-PLATFORM.md) for API, UI, and combined E2E examples.
+
+### 3. Running Quality Gates & Tests
 ```bash
-# Run all tests
-npm test
+# TypeScript + QA schema/traceability/anti-pattern checks
+npm run qa:check
+
+# Rebuild unified traceability matrix
+npm run qa:trace
+
+# Run API project only (browser-free; requires API_BASE_URL in .env)
+npm run test:api
+
+# Run domain UI suite on Chromium
+npm run test:ui-tests
 
 # Run critical smoke tests
 npm run test:smoke

@@ -25,3 +25,9 @@ export const products = {
   bikeLight: 'Sauce Labs Bike Light',
   boltTShirt: 'Sauce Labs Bolt T-Shirt',
 };
+
+export const checkoutCustomer = {
+  firstName: 'Jane',
+  lastName: 'Doe',
+  postalCode: '90210',
+};
