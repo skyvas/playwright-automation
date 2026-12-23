@@ -2,11 +2,40 @@ name: Manual Run Test Playwright
 
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to execute'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - smoke
+          - ui-tests
+          - api
+          - regression
+      project:
+        description: 'Playwright project'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - API
+          - Chromium
+          - Firefox
+          - WebKit
+
+permissions:
+  contents: read
 
 jobs:
   Test:
     timeout-minutes: 60
     runs-on: ubuntu-22.04
+    env:
+      BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+      API_BASE_URL: ${{ vars.API_BASE_URL || '' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -15,19 +44,41 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Run TypeScript & QA Quality Gates
+        run: npm run qa:check
+
       - name: Install Playwright browsers
+        if: inputs.project != 'API' && inputs.suite != 'api'
         run: npx playwright install --with-deps
 
-      - name: Run Playwright tests
-        run: npx playwright test
+      - name: Run selected Playwright suite
+        env:
+          SELECTED_SUITE: ${{ inputs.suite }}
+          SELECTED_PROJECT: ${{ inputs.project }}
+        run: |
+          ARGS=()
+          if [ "$SELECTED_SUITE" = "smoke" ]; then
+            ARGS+=(--grep @smoke)
+          elif [ "$SELECTED_SUITE" = "ui-tests" ]; then
+            ARGS+=(tests/ui)
+          elif [ "$SELECTED_SUITE" = "api" ]; then
+            ARGS+=(--project=API)
+          elif [ "$SELECTED_SUITE" = "regression" ]; then
+            ARGS+=(tests/regression)
+          fi
+          if [ "$SELECTED_PROJECT" != "all" ] && [ "$SELECTED_SUITE" != "api" ]; then
+            ARGS+=(--project="$SELECTED_PROJECT")
+          fi
+          npx playwright test "${ARGS[@]}"
 
       - name: Publish GitHub Actions Step Summary
         if: always()
-        run: npx tsx scripts/generate-ci-summary.ts
+        run: npm run qa:summary
 
       - name: Upload HTML test report
         if: always()
@@ -37,7 +88,7 @@ jobs:
           path: playwright-report
           retention-days: 14
 
-      - name: Upload Test Traces and Media
+      - name: Upload Test Traces, Summary, and Media
         if: always()
         uses: actions/upload-artifact@v4
         with:
