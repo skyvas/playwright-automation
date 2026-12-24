@@ -66,9 +66,32 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
+      - name: Cache required Playwright browser(s)
+        id: playwright-cache
         if: inputs.project != 'API'
-        run: npx playwright install --with-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ inputs.project }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install only required Playwright browser(s) and dependencies
+        if: inputs.project != 'API'
+        env:
+          SELECTED_PROJECT: ${{ inputs.project }}
+          CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: |
+          case "$SELECTED_PROJECT" in
+            Chromium) BROWSERS=(chromium) ;;
+            Firefox)  BROWSERS=(firefox) ;;
+            WebKit)   BROWSERS=(webkit) ;;
+            all)      BROWSERS=(chromium firefox webkit) ;;
+            *)        echo "Unsupported project: $SELECTED_PROJECT" >&2; exit 1 ;;
+          esac
+          if [ "$CACHE_HIT" = "true" ]; then
+            npx playwright install-deps "${BROWSERS[@]}"
+          else
+            npx playwright install --with-deps --only-shell "${BROWSERS[@]}"
+          fi
 
       - name: Run regression tests (@regression under tests/ only)
         env:
