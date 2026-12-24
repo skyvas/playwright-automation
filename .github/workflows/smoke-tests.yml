@@ -1,0 +1,95 @@
+name: Smoke Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    name: Typecheck & QA Validation
+    timeout-minutes: 10
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript & QA quality gates
+        run: npm run qa:check
+
+      - name: Verify traceability matrix generation
+        run: npm run qa:trace
+
+      - name: Upload traceability matrix
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-traceability-matrix
+          path: test-cases/traceability-matrix.md
+          retention-days: 14
+
+  smoke-tests:
+    name: Playwright Smoke Suite
+    needs: quality-gates
+    timeout-minutes: 30
+    runs-on: ubuntu-22.04
+    env:
+      BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
+      API_BASE_URL: ${{ vars.API_BASE_URL || '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run smoke tests (@smoke under tests/ only)
+        run: npm run test:smoke
+
+      - name: Publish GitHub Actions step summary
+        if: always()
+        run: npm run qa:summary
+
+      - name: Upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-report
+          path: playwright-report
+          retention-days: 14
+
+      - name: Upload test traces, summary, and media
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-diagnostics
+          path: test-results
+          retention-days: 14

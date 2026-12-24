@@ -32,7 +32,7 @@ A scalable **Playwright + TypeScript** test automation platform transformed into
 | `tests/api/` | Browser-free API automation specs (Playwright `API` project) |
 | `tests/ui/` | Domain-organized UI specs (Chromium, Firefox, WebKit) |
 | `tests/smoke/`, `tests/regression/` | Preserved core `@smoke` and `@regression` end-to-end suites |
-| `tests/workflow/` | Agent contract and DAG orchestration verification suite |
+| `test-setup/` | Framework setup and DAG orchestration verification suite (excluded from CI/CD; run locally via `npm run test:setup`) |
 | `tests/fixtures/`, `tests/helpers/`, `tests/test-data/` | Fixtures (`apiTest.ts`, `baseTest.ts`), traceability & assertion helpers, deterministic factories |
 | `manual-tests/` | External TMS ingestion dropzone (`incoming/`), parsed manifest, and legacy traceability matrix |
 | `scripts/` | QA validator (`validate-qa.ts`), traceability builder (`qa-traceability.ts`), dynamic spec verifier, CI summary, and TMS scripts |
@@ -71,11 +71,14 @@ npm run test:api
 # Run domain UI suite on Chromium
 npm run test:ui-tests
 
-# Run critical smoke tests
+# Run critical smoke tests (also runs automatically in CI via smoke-tests.yml)
 npm run test:smoke
 
-# Run full regression suite
+# Run full regression suite (manual CI workflow via regression-tests.yml)
 npm run test:regression
+
+# Run framework setup verification tests (local only; excluded from CI/CD)
+npm run test:setup
 
 # Run flakiness stress test (consecutive repeat loop)
 npm run test:stress
