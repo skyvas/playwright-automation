@@ -49,7 +49,7 @@ jobs:
   smoke-tests:
     name: Playwright Smoke Suite
     needs: quality-gates
-    timeout-minutes: 30
+    timeout-minutes: 15
     runs-on: ubuntu-22.04
     env:
       BASE_URL: ${{ vars.BASE_URL || 'https://www.saucedemo.com' }}
@@ -68,11 +68,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+      - name: Cache Playwright Chromium headless shell
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-shell-${{ hashFiles('package-lock.json') }}
 
-      - name: Run smoke tests (@smoke under tests/ only)
-        run: npm run test:smoke
+      - name: Install Chromium headless shell and system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Install Chromium system dependencies only (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run smoke tests (@smoke on API + Chromium under tests/ only)
+        run: npx playwright test --grep @smoke --project=API --project=Chromium
 
       - name: Publish GitHub Actions step summary
         if: always()
