@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 test.describe('Autonomous Squad & DAG Orchestration Standard', () => {
-  const rootDir = path.join(__dirname, '../..');
+  const rootDir = path.join(__dirname, '..');
   const agentsDir = path.join(rootDir, '.agents');
   const skillsDir = path.join(agentsDir, 'skills');
   const personasDir = path.join(agentsDir, 'agents');

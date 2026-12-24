@@ -98,6 +98,7 @@ Detailed handoff payloads are defined in [`.agents/skills/auto-plan-qa/reference
 | `tests/api/<domain>/` | Browser-free API specs (Playwright `API` project) |
 | `tests/ui/<domain>/` | Domain-grouped UI specs (Chromium/Firefox/WebKit projects) |
 | `tests/smoke/`, `tests/regression/` | Preserved core smoke and end-to-end regression suites |
+| `test-setup/` | Framework setup & DAG verification specs (excluded from CI/CD; run via `npm run test:setup`) |
 | `tests/fixtures/` | `apiTest.ts` (API-only) and `baseTest.ts` (POMs + API client) |
 | `tests/helpers/` | `traceability.ts` (`annotateTest`) and `assertions.ts` (`expectJsonResponse`, `expectSafeErrorBody`) |
 | `tests/test-data/` | Deterministic unique factories (`factories.ts`) |
@@ -139,8 +140,9 @@ npm run validate:qa       # Enforce schema, traceability, anti-pattern, secret g
 npm run qa:check          # Run typecheck + validate:qa (also runs in CI)
 npm run test:api          # Execute API project only (browser-free)
 npm run test:ui-tests     # Execute tests/ui on Chromium
-npm run test:smoke        # Execute @smoke tests
-npm run test:regression   # Execute tests/regression
+npm run test:smoke        # Execute @smoke tests (CI: .github/workflows/smoke-tests.yml)
+npm run test:regression   # Execute @regression tests (manual CI: .github/workflows/regression-tests.yml)
+npm run test:setup        # Execute framework setup tests in test-setup/ (local only, not in CI)
 npm run qa:summary        # Generate test-results/ci-summary.md from report.json
 ```
 

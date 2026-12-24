@@ -59,7 +59,7 @@ Read and follow [`.agents/rules/playwright-standards.md`](.agents/rules/playwrig
 | `tests/ui/` | Domain-organized UI specs (e.g., `authentication/`) |
 | `tests/smoke/` | Critical path `@smoke` sanity checks |
 | `tests/regression/` | Full `@regression` end-to-end suites |
-| `tests/workflow/` | Agent contract & DAG orchestration validation specs |
+| `test-setup/` | Framework setup & DAG contract verification tests (excluded from CI/CD; run via `npm run test:setup`) |
 | `tests/fixtures/` | `baseTest.ts` (UI + API fixtures) and `apiTest.ts` (API-only fixture) |
 | `tests/helpers/` | Shared traceability annotation and assertion helpers |
 | `tests/test-data/` | Deterministic test data factories |
@@ -76,9 +76,10 @@ npm run validate:qa     # Validates test-case schemas, traceability, anti-patter
 npm run qa:trace        # Regenerates unified test-cases/traceability-matrix.md
 npm run qa:check        # Runs typecheck + validate:qa (CI preflight gate)
 npm run test:api        # Runs API project only (no browsers)
-npm run test:smoke      # Runs @smoke tagged tests
 npm run test:ui-tests   # Runs UI specs under tests/ui (Chromium)
-npm run test:regression # Runs tests/regression
+npm run test:smoke      # Runs @smoke tagged tests (CI workflow: smoke-tests.yml)
+npm run test:regression # Runs @regression tagged tests (manual CI workflow: regression-tests.yml)
+npm run test:setup      # Runs framework setup tests in test-setup/ (local only, excluded from CI)
 npm run test:stress     # Stress runs specs with --repeat-each=3
 npm run verify:spec     # Dynamic execution verification script
 ```

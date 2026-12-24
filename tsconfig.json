@@ -15,6 +15,7 @@
     "pages/**/*.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts",
+    "test-setup/**/*.ts",
     "utils/**/*.ts",
     "playwright.config.ts"
   ],
